@@ -1,0 +1,11 @@
+# 비밀값 — 환경변수에만 둔다
+.env
+.env.*
+!.env.example
+
+# 로그, 편집기, OS 파일
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
