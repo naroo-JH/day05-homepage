@@ -9,6 +9,8 @@ mb_internal_encoding('UTF-8');
 
 const DB_ENV_NAMES = ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'];
 
+require_once __DIR__ . '/helpers.php';
+
 /** 환경변수 값을 돌려준다. 없거나 비어 있으면 null. */
 function env($name)
 {

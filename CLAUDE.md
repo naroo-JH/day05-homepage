@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 현재 상태
 
-**1단계(뼈대) 완료, 2단계(기능) 대기.** 뼈대는 만들었지만 이 PC에는 PHP와 PostgreSQL이 없어 **한 번도 실행해 보지 못했다.** 문서는 두 개다.
+**1단계(뼈대)·2단계(기능) 코드 작성 완료, 3단계(디자인) 대기.** 이 PC에는 PHP와 PostgreSQL이 없어 서버 코드(`api/`, `lib/`)는 **실행해 본 적이 없다.** 화면 JS만 가짜 API로 확인했다. Cafe24(`https://jangho01-day05-homepage.mycafe24.ai`, GitHub `naroo-JH/day05-homepage`에서 배포)에는 1단계 코드가 올라가 있고 DB 연결은 되지만, **DB 표가 아직 없다**(`ping`이 `tables_ready:false`). 가져오기 도구는 이 프로젝트에서 `NO_DB`로 실패했다. 표를 만든 뒤 2단계 코드를 다시 배포해 확인해야 한다. 문서는 두 개다.
 
 - [PRD.md](PRD.md): 요구사항. 구현 전에 먼저 읽고, 요구사항이 바뀌면 같이 갱신한다.
 - [step.md](step.md): 개발 순서. **뼈대 → 기능 → 디자인 → 점검** 4단계이고, 각 단계의 "끝났다고 볼 기준"을 채운 뒤 다음 단계로 넘어간다. 일을 시작하기 전에 지금 어느 단계인지 확인하고, 해당 단계의 범위만 작업한다(예: 뼈대 단계에서 디자인이나 세부 기능을 만들지 않고, 디자인 단계에서 기능을 바꾸지 않는다). 끝낸 항목은 체크 표시한다.
@@ -28,6 +28,12 @@ php -S localhost:8000
 - PHP 7.4 이상에서 동작하게 쓴다(배포 서버 버전을 아직 모름). `never`, `str_contains` 같은 PHP 8 전용 문법은 쓰지 않는다.
 - 모든 API는 맨 위에서 `lib/bootstrap.php`를 불러온다. 환경변수 읽기(`env()`), DB 연결(`db()`), 응답(`json_ok()`, `json_error()`)은 여기 것만 쓴다. 응답 형식은 `{"ok":true,"data":...}` / `{"ok":false,"error":{"code","message"}}`.
 - API는 `?action=` 값으로 기능을 나눈다. `ping`은 연결 확인용이다.
+- 공통 도구는 `lib/helpers.php`(JSON 본문 읽기, `field_string`/`field_int` 검증, `throttle_*` 요청 횟수 제한, `settings_all()`, 뉴질랜드 날짜), AI 호출은 `lib/ai.php`(`queen_reply`, `guestbook_fill_reply`)에 있다. 새 기능도 여기 것을 쓴다.
+- POST 요청은 `Content-Type: application/json`만 받는다. 화면은 `js/api.js`의 `api()`로 호출하고, 글을 화면에 넣을 때는 `h()`의 `text`(textContent)만 쓴다. `innerHTML`로 사용자 글을 넣지 않는다.
+- 방명록 답글은 2단계로 나뉜다: `create`는 글만 저장(`pending`), 화면이 이어서 `reply`를 호출한다. AI가 느리거나 실패해도 글은 남고, 다시 요청할 수 있다.
+- 요청 횟수 제한은 서버 임시 폴더 파일에 기록한다(서버를 다시 시작하면 초기화). 관리자 로그인은 PHP 세션(쿠키 `gh_admin`), 환경변수 `ADMIN_PASSWORD`와 비교한다.
+- 루트 `.htaccess`가 `.md`, `.sql`, `.example` 파일을 막는다. `.htaccess`에 `Options` 지시어는 쓰지 않는다(서버가 허용하지 않으면 사이트 전체가 500 오류가 난다).
+- Cafe24는 `DB_*` 환경변수를 자동으로 넣는다. 직접 설정할 값은 `OPENROUTER_API_KEY`, `ADMIN_PASSWORD`뿐이다.
 - `lib/`는 `.htaccess`로 브라우저 접근을 막는다. 이 폴더에 출력을 하는 파일을 두지 않는다.
 - DB 스키마는 `db/schema.sql` 한 파일이다. 표를 바꾸면 이 파일을 고치고 PRD.md의 데이터 절도 맞춘다. 예약 날짜 겹침은 DB 제약(`reservation_no_overlap`)이 한 번 더 막는다(숙소 한 채 가정).
 

@@ -1,0 +1,8 @@
+# DB 스크립트는 브라우저에서 열 수 없게 막는다.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

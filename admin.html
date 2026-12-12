@@ -18,14 +18,88 @@
 
   <main>
     <h2>관리자</h2>
-    <p>(2단계에서 로그인과 방명록·예약·설정 관리를 만듭니다.)</p>
-    <p id="api-status" data-api="api/admin.php">서버 연결 확인 중...</p>
+
+    <!-- 로그인 -->
+    <section id="login-section" hidden>
+      <form id="login-form">
+        <p>
+          <label>관리자 비밀번호<br>
+            <input type="password" name="password" autocomplete="current-password" required>
+          </label>
+        </p>
+        <p><button type="submit" id="login-submit">로그인</button></p>
+      </form>
+    </section>
+
+    <!-- 관리 화면 -->
+    <section id="panel" hidden>
+      <p><button type="button" id="logout-btn">로그아웃</button></p>
+      <nav>
+        <button type="button" data-tab="guestbook">방명록</button>
+        <button type="button" data-tab="reservations">예약</button>
+        <button type="button" data-tab="settings">설정</button>
+      </nav>
+
+      <div id="tab-guestbook" hidden>
+        <h3>방명록 관리</h3>
+        <div id="gb-admin-list"></div>
+        <p><button type="button" id="gb-admin-more" hidden>더 보기</button></p>
+      </div>
+
+      <div id="tab-reservations" hidden>
+        <h3>예약 관리</h3>
+        <form id="rsv-filter">
+          <label>상태
+            <select name="status">
+              <option value="">전체</option>
+              <option value="접수">접수</option>
+              <option value="확정">확정</option>
+              <option value="취소">취소</option>
+            </select>
+          </label>
+          <label>체크인 from <input type="date" name="from"></label>
+          <label>to <input type="date" name="to"></label>
+          <button type="submit">조회</button>
+        </form>
+        <div id="rsv-admin-list"></div>
+      </div>
+
+      <div id="tab-settings" hidden>
+        <h3>설정</h3>
+        <form id="settings-form">
+          <p>
+            <label>AI 모델 (실패하면 나머지 모델로 자동 전환)<br>
+              <select name="ai_model"></select>
+            </label>
+          </p>
+          <p>
+            <label>queen 안내 문구 (AI에게 주는 기본 지시)<br>
+              <textarea name="queen_prompt" rows="6" cols="60" maxlength="2000" required></textarea>
+            </label>
+          </p>
+          <p>
+            <label>1박 요금 <span id="currency-label"></span><br>
+              <input type="number" name="price_per_night" min="1" step="0.01" required>
+            </label>
+          </p>
+          <p>
+            <label>최대 인원<br>
+              <input type="number" name="max_guests" min="1" max="50" required>
+            </label>
+          </p>
+          <p><button type="submit">설정 저장</button></p>
+        </form>
+      </div>
+
+      <p id="admin-message" role="status"></p>
+    </section>
   </main>
 
   <footer>
     <p>뉴질랜드 퀸스타운 한인 게스트하우스</p>
   </footer>
 
-  <script src="js/ping.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
 </body>
 </html>

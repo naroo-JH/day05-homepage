@@ -1,0 +1,10 @@
+# 서버 설정·문서 파일은 브라우저에서 열리지 않게 막는다.
+<FilesMatch "(\.md|\.sql|\.example|\.gitignore|\.gitkeep)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
