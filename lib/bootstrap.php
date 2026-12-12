@@ -89,7 +89,48 @@ function db()
         error_log('[guesthouse] DB 연결 실패: ' . $e->getMessage());
         json_error('데이터베이스에 연결하지 못했습니다.', 503, 'db_unavailable');
     }
+    ensure_schema($pdo);
     return $pdo;
+}
+
+/**
+ * 표 3개(guestbook, reservation, settings)가 하나라도 없으면 db/schema.sql 을 실행해 만든다.
+ * 호스팅에서 SQL 파일을 직접 가져올 수 없을 때를 위한 장치다. 스키마는 여러 번 실행해도 안전하고,
+ * 이미 표가 있으면 확인 쿼리 한 번으로 끝난다.
+ */
+function ensure_schema(PDO $pdo)
+{
+    $ready = function () use ($pdo) {
+        return (bool) $pdo->query(
+            "SELECT to_regclass('public.guestbook') IS NOT NULL
+                AND to_regclass('public.reservation') IS NOT NULL
+                AND to_regclass('public.settings') IS NOT NULL"
+        )->fetchColumn();
+    };
+    if ($ready()) {
+        return;
+    }
+
+    try {
+        $pdo->query('SELECT pg_advisory_lock(7301)');   // 동시에 들어온 요청이 중복 실행하지 않게 한다.
+        if (!$ready()) {
+            $sql = file_get_contents(__DIR__ . '/../db/schema.sql');
+            if ($sql === false) {
+                throw new RuntimeException('db/schema.sql 을 읽을 수 없음');
+            }
+            $pdo->exec($sql);
+            error_log('[guesthouse] DB 표를 새로 만들었습니다.');
+        }
+    } catch (Throwable $e) {
+        error_log('[guesthouse] DB 표 생성 실패: ' . $e->getMessage());
+        json_error('데이터베이스 준비에 실패했습니다.', 500, 'schema_failed');
+    } finally {
+        try {
+            $pdo->query('SELECT pg_advisory_unlock(7301)');
+        } catch (Throwable $e) {
+            // 연결이 끝나면 잠금은 자동으로 풀린다.
+        }
+    }
 }
 
 /** 1단계 동작 확인용: DB 연결과 표 3개가 만들어졌는지 알려 준다. */
