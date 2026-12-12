@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 현재 상태
 
-**1단계(뼈대)·2단계(기능) 코드 작성 완료, 3단계(디자인) 대기.** 이 PC에는 PHP와 PostgreSQL이 없어 서버 코드(`api/`, `lib/`)는 **실행해 본 적이 없다.** 화면 JS만 가짜 API로 확인했다. Cafe24(`https://jangho01-day05-homepage.mycafe24.ai`, GitHub `naroo-JH/day05-homepage`에서 배포)에서 DB 연결은 된다. Cafe24의 SQL 가져오기 도구는 이 프로젝트에서 `NO_DB`로 실패했기 때문에, `lib/bootstrap.php`의 `ensure_schema()`가 표 3개가 없으면 `db/schema.sql`을 자동 실행한다(그래서 `db/schema.sql`은 배포에 포함돼야 한다). 표를 바꿀 때는 `IF NOT EXISTS` 방식이라 기존 표는 바뀌지 않는다는 점에 주의한다 — 컬럼 추가는 별도 `ALTER TABLE`이 필요하다. 문서는 두 개다.
+**1~3단계(뼈대·기능·디자인) 완료, 4단계(점검) 대기.** 디자인은 `css/style.css` 한 파일(색·글꼴은 맨 위 `:root` 변수)이고, 모든 페이지가 같은 머리글·바닥글 마크업을 복사해 쓴다(공통 include 없음 — 메뉴를 바꾸면 5개 HTML을 모두 고친다). 화면 JS는 `h()`로 요소를 만들 때 `class`로 스타일을 붙인다(`style` 속성 대신). `images/`의 `*-800.jpg`·`*-1600.jpg`가 화면용이고 원본 PNG는 쓰지 않는다. 소개 화면은 `index.html`. 이 PC에는 PHP와 PostgreSQL이 없어 서버 코드(`api/`, `lib/`)는 **실행해 본 적이 없다.** 화면 JS만 가짜 API로 확인했다. Cafe24(`https://jangho01-day05-homepage.mycafe24.ai`, GitHub `naroo-JH/day05-homepage`에서 배포)에서 DB 연결은 된다. Cafe24의 SQL 가져오기 도구는 이 프로젝트에서 `NO_DB`로 실패했기 때문에, `lib/bootstrap.php`의 `ensure_schema()`가 표 3개가 없으면 `db/schema.sql`을 자동 실행한다(그래서 `db/schema.sql`은 배포에 포함돼야 한다). 표를 바꿀 때는 `IF NOT EXISTS` 방식이라 기존 표는 바뀌지 않는다는 점에 주의한다 — 컬럼 추가는 별도 `ALTER TABLE`이 필요하다. 문서는 두 개다.
 
 - [PRD.md](PRD.md): 요구사항. 구현 전에 먼저 읽고, 요구사항이 바뀌면 같이 갱신한다.
 - [step.md](step.md): 개발 순서. **뼈대 → 기능 → 디자인 → 점검** 4단계이고, 각 단계의 "끝났다고 볼 기준"을 채운 뒤 다음 단계로 넘어간다. 일을 시작하기 전에 지금 어느 단계인지 확인하고, 해당 단계의 범위만 작업한다(예: 뼈대 단계에서 디자인이나 세부 기능을 만들지 않고, 디자인 단계에서 기능을 바꾸지 않는다). 끝낸 항목은 체크 표시한다.

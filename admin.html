@@ -4,99 +4,107 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#3f3d6e">
   <title>관리자 - 설산뷰 게스트하우스</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9B%B0%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
-    <h1>설산뷰 게스트하우스</h1>
-    <nav>
-      <a href="guestbook.html">방명록</a> |
-      <a href="reserve.html">예약</a> |
-      <a href="admin.html">관리자</a>
-    </nav>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">설산뷰 <span>게스트하우스</span></a>
+      <nav class="site-nav" aria-label="주 메뉴">
+        <a href="index.html">소개</a>
+        <a href="guestbook.html">방명록</a>
+        <a href="reserve.html">예약</a>
+      </nav>
+    </div>
   </header>
 
-  <main>
-    <h2>관리자</h2>
+  <main id="main">
+    <div class="container wide">
+      <h2>관리자</h2>
 
-    <!-- 로그인 -->
-    <section id="login-section" hidden>
-      <form id="login-form">
-        <p>
-          <label>관리자 비밀번호<br>
+      <!-- 로그인 -->
+      <section id="login-section" hidden>
+        <form id="login-form" class="card" style="max-width:420px">
+          <label class="field"><span>관리자 비밀번호</span>
             <input type="password" name="password" autocomplete="current-password" required>
           </label>
-        </p>
-        <p><button type="submit" id="login-submit">로그인</button></p>
-      </form>
-    </section>
-
-    <!-- 관리 화면 -->
-    <section id="panel" hidden>
-      <p><button type="button" id="logout-btn">로그아웃</button></p>
-      <nav>
-        <button type="button" data-tab="guestbook">방명록</button>
-        <button type="button" data-tab="reservations">예약</button>
-        <button type="button" data-tab="settings">설정</button>
-      </nav>
-
-      <div id="tab-guestbook" hidden>
-        <h3>방명록 관리</h3>
-        <div id="gb-admin-list"></div>
-        <p><button type="button" id="gb-admin-more" hidden>더 보기</button></p>
-      </div>
-
-      <div id="tab-reservations" hidden>
-        <h3>예약 관리</h3>
-        <form id="rsv-filter">
-          <label>상태
-            <select name="status">
-              <option value="">전체</option>
-              <option value="접수">접수</option>
-              <option value="확정">확정</option>
-              <option value="취소">취소</option>
-            </select>
-          </label>
-          <label>체크인 from <input type="date" name="from"></label>
-          <label>to <input type="date" name="to"></label>
-          <button type="submit">조회</button>
+          <button type="submit" id="login-submit">로그인</button>
         </form>
-        <div id="rsv-admin-list"></div>
-      </div>
+      </section>
 
-      <div id="tab-settings" hidden>
-        <h3>설정</h3>
-        <form id="settings-form">
-          <p>
-            <label>AI 모델 (실패하면 나머지 모델로 자동 전환)<br>
+      <!-- 관리 화면 -->
+      <section id="panel" hidden>
+        <div class="admin-bar">
+          <div class="tabs" role="group" aria-label="관리 메뉴">
+            <button type="button" data-tab="guestbook" aria-pressed="false">방명록</button>
+            <button type="button" data-tab="reservations" aria-pressed="false">예약</button>
+            <button type="button" data-tab="settings" aria-pressed="false">설정</button>
+          </div>
+          <button type="button" id="logout-btn">로그아웃</button>
+        </div>
+
+        <div id="tab-guestbook" hidden>
+          <h3>방명록 관리</h3>
+          <div id="gb-admin-list"></div>
+          <p class="load-more"><button type="button" id="gb-admin-more" hidden>더 보기</button></p>
+        </div>
+
+        <div id="tab-reservations" hidden>
+          <h3>예약 관리</h3>
+          <form id="rsv-filter" class="card filters">
+            <label class="field"><span>상태</span>
+              <select name="status">
+                <option value="">전체</option>
+                <option value="접수">접수</option>
+                <option value="확정">확정</option>
+                <option value="취소">취소</option>
+              </select>
+            </label>
+            <label class="field"><span>체크인 시작일</span>
+              <input type="date" name="from">
+            </label>
+            <label class="field"><span>체크인 종료일</span>
+              <input type="date" name="to">
+            </label>
+            <button type="submit">조회</button>
+          </form>
+          <div id="rsv-admin-list"></div>
+        </div>
+
+        <div id="tab-settings" hidden>
+          <h3>설정</h3>
+          <form id="settings-form" class="card" style="max-width:720px">
+            <label class="field"><span>AI 모델</span>
               <select name="ai_model"></select>
+              <small>선택한 모델이 실패하면 나머지 모델로 자동 전환합니다.</small>
             </label>
-          </p>
-          <p>
-            <label>queen 안내 문구 (AI에게 주는 기본 지시)<br>
-              <textarea name="queen_prompt" rows="6" cols="60" maxlength="2000" required></textarea>
+            <label class="field"><span>queen 안내 문구</span>
+              <textarea name="queen_prompt" rows="6" maxlength="2000" required></textarea>
+              <small>AI에게 주는 기본 지시입니다. 숙소 정보와 답변 규칙은 서버가 자동으로 덧붙입니다.</small>
             </label>
-          </p>
-          <p>
-            <label>1박 요금 <span id="currency-label"></span><br>
-              <input type="number" name="price_per_night" min="1" step="0.01" required>
-            </label>
-          </p>
-          <p>
-            <label>최대 인원<br>
-              <input type="number" name="max_guests" min="1" max="50" required>
-            </label>
-          </p>
-          <p><button type="submit">설정 저장</button></p>
-        </form>
-      </div>
+            <div class="grid-2">
+              <label class="field"><span>1박 요금 <span id="currency-label"></span></span>
+                <input type="number" name="price_per_night" min="1" step="0.01" required>
+              </label>
+              <label class="field"><span>최대 인원</span>
+                <input type="number" name="max_guests" min="1" max="50" required>
+              </label>
+            </div>
+            <button type="submit">설정 저장</button>
+          </form>
+        </div>
+      </section>
 
       <p id="admin-message" role="status"></p>
-    </section>
+    </div>
   </main>
 
-  <footer>
-    <p>뉴질랜드 퀸스타운 한인 게스트하우스</p>
+  <footer class="site-footer">
+    <p>설산뷰 게스트하우스 · 뉴질랜드 퀸스타운 한인 게스트하우스</p>
   </footer>
 
   <script src="js/api.js"></script>

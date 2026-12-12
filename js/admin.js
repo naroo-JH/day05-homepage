@@ -37,6 +37,9 @@
 
   function openTab(name) {
     tabs.forEach(function (t) { document.getElementById('tab-' + t).hidden = (t !== name); });
+    document.querySelectorAll('[data-tab]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-tab') === name ? 'true' : 'false');
+    });
     say(msg, '', false);
     if (name === 'guestbook') loadGuestbook(true);
     if (name === 'reservations') loadReservations();
@@ -72,21 +75,21 @@
 
   function renderGuestbook() {
     clear(gbList);
-    if (gbItems.length === 0) gbList.appendChild(h('p', { text: '글이 없습니다.' }));
+    if (gbItems.length === 0) gbList.appendChild(h('p', { class: 'state', text: '글이 없습니다.' }));
     gbItems.forEach(function (it) {
       const replyText = it.reply ? it.reply : '(답글 없음 — 상태: ' + it.reply_status + ')';
-      gbList.appendChild(h('article', {},
-        h('h4', { text: '#' + it.id + ' ' + it.name }),
-        h('small', { text: formatDateTime(it.created_at) }),
-        h('p', { text: it.content, style: 'white-space:pre-wrap' }),
-        h('p', { style: 'white-space:pre-wrap' },
-          h('strong', { text: 'queen' + (it.reply_model ? ' (' + it.reply_model + ')' : '') + ': ' }), replyText),
-        h('button', { type: 'button', text: '답글 재생성', onclick: function () { regenerate(it.id, this); } }),
-        ' ',
-        h('button', { type: 'button', text: '답글 삭제', onclick: function () { deleteReply(it.id); } }),
-        ' ',
-        h('button', { type: 'button', text: '글 삭제', onclick: function () { deletePost(it.id); } }),
-        h('hr')));
+      gbList.appendChild(h('article', { class: 'entry' },
+        h('div', { class: 'entry-head' },
+          h('h4', { text: '#' + it.id + ' ' + it.name }),
+          h('small', { text: formatDateTime(it.created_at) })),
+        h('p', { class: 'pre', text: it.content }),
+        h('div', { class: 'reply' },
+          h('span', { class: 'reply-badge', text: 'queen' + (it.reply_model ? ' · ' + it.reply_model : '') }),
+          h('p', { class: 'pre', text: replyText })),
+        h('div', { class: 'row-actions' },
+          h('button', { type: 'button', class: 'small-btn', text: '답글 재생성', onclick: function () { regenerate(it.id, this); } }),
+          h('button', { type: 'button', class: 'small-btn danger', text: '답글 삭제', onclick: function () { deleteReply(it.id); } }),
+          h('button', { type: 'button', class: 'small-btn danger', text: '글 삭제', onclick: function () { deletePost(it.id); } }))));
     });
     gbMore.hidden = !gbHasMore;
   }
@@ -150,8 +153,8 @@
 
   function renderReservations(items, currency) {
     clear(rsvList);
-    if (items.length === 0) { rsvList.appendChild(h('p', { text: '예약이 없습니다.' })); return; }
-    const table = h('table', { border: '1' },
+    if (items.length === 0) { rsvList.appendChild(h('p', { class: 'state', text: '예약이 없습니다.' })); return; }
+    const table = h('table', {},
       h('thead', {}, h('tr', {},
         h('th', { text: '번호' }), h('th', { text: '예약자' }), h('th', { text: '연락처' }),
         h('th', { text: '기간' }), h('th', { text: '인원' }), h('th', { text: '박 수 / 총액' }),
@@ -169,9 +172,9 @@
         h('td', { text: r.check_in + ' ~ ' + r.check_out }),
         h('td', { text: String(r.guests) }),
         h('td', { text: r.nights + '박 / ' + formatMoney(r.total_price, currency) }),
-        h('td', { text: r.request || '', style: 'white-space:pre-wrap' }),
+        h('td', { class: 'pre', text: r.request || '' }),
         h('td', {}, select, ' ',
-          h('button', { type: 'button', text: '저장', onclick: function () { saveStatus(r.id, select.value); } }))));
+          h('button', { type: 'button', class: 'small-btn', text: '저장', onclick: function () { saveStatus(r.id, select.value); } }))));
     });
     table.appendChild(tbody);
     rsvList.appendChild(table);

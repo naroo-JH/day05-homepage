@@ -3,96 +3,101 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3f3d6e">
   <title>예약 - 설산뷰 게스트하우스</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9B%B0%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
-    <h1>설산뷰 게스트하우스</h1>
-    <nav>
-      <a href="guestbook.html">방명록</a> |
-      <a href="reserve.html">예약</a> |
-      <a href="admin.html">관리자</a>
-    </nav>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">설산뷰 <span>게스트하우스</span></a>
+      <nav class="site-nav" aria-label="주 메뉴">
+        <a href="index.html">소개</a>
+        <a href="guestbook.html">방명록</a>
+        <a href="reserve.html" aria-current="page">예약</a>
+      </nav>
+    </div>
   </header>
 
-  <main>
-    <!-- 예약하기 -->
-    <section id="rsv-new">
-      <h2>예약하기</h2>
-      <p id="rsv-price"><strong>요금을 불러오는 중...</strong></p>
-      <p>요금은 안내용이며, 이 사이트에서는 결제하지 않습니다. 회원가입 없이 예약할 수 있습니다.</p>
-      <div id="rsv-booked"></div>
+  <main id="main">
+    <div class="page-banner">
+      <img src="images/exterior-2-800.jpg" srcset="images/exterior-2-800.jpg 800w, images/exterior-2-1600.jpg 1600w" sizes="100vw"
+           width="1600" height="900" alt="">
+      <div class="container"><h2>예약</h2></div>
+    </div>
 
-      <form id="rsv-form">
-        <p>
-          <label>체크인<br>
-            <input type="date" name="check_in" required>
+    <div class="container">
+      <!-- 예약하기 -->
+      <section id="rsv-new">
+        <div class="price-panel" id="rsv-price"><strong>요금을 불러오는 중...</strong></div>
+        <p class="notice">요금은 안내용이며, 이 사이트에서는 결제하지 않습니다. 회원가입 없이 예약할 수 있습니다.</p>
+        <div id="rsv-booked"></div>
+
+        <form id="rsv-form" class="card">
+          <h3>예약 신청</h3>
+          <div class="grid-2">
+            <label class="field"><span>체크인</span>
+              <input type="date" name="check_in" required>
+            </label>
+            <label class="field"><span>체크아웃</span>
+              <input type="date" name="check_out" required>
+            </label>
+          </div>
+          <p id="rsv-total" role="status"></p>
+          <label class="field"><span>인원</span>
+            <input type="number" name="guests" min="1" value="2" inputmode="numeric" required>
           </label>
-        </p>
-        <p>
-          <label>체크아웃<br>
-            <input type="date" name="check_out" required>
-          </label>
-        </p>
-        <p id="rsv-total" role="status"></p>
-        <p>
-          <label>인원<br>
-            <input type="number" name="guests" min="1" value="2" required>
-          </label>
-        </p>
-        <p>
-          <label>예약자 이름<br>
-            <input type="text" name="guest_name" maxlength="50" required>
-          </label>
-        </p>
-        <p>
-          <label>연락처 (이메일 또는 전화번호)<br>
-            <input type="text" name="contact" maxlength="100" required>
-          </label>
-        </p>
-        <p>
-          <label>요청사항 (선택)<br>
+          <div class="grid-2">
+            <label class="field"><span>예약자 이름</span>
+              <input type="text" name="guest_name" maxlength="50" required autocomplete="name">
+            </label>
+            <label class="field"><span>연락처</span>
+              <input type="text" name="contact" maxlength="100" required autocomplete="email" placeholder="이메일 또는 전화번호">
+            </label>
+          </div>
+          <label class="field"><span>요청사항 (선택)</span>
             <textarea name="request" rows="3" maxlength="500"></textarea>
           </label>
-        </p>
-        <div style="position:absolute;left:-9999px" aria-hidden="true">
-          <label>웹사이트 <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-        </div>
-        <p><button type="submit" id="rsv-submit">예약 신청</button></p>
-        <p id="rsv-message" role="status"></p>
-      </form>
-    </section>
+          <div class="hp" aria-hidden="true">
+            <label>웹사이트 <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+          </div>
+          <button type="submit" id="rsv-submit">예약 신청</button>
+          <p id="rsv-message" role="status"></p>
+        </form>
+      </section>
 
-    <!-- 예약 완료 -->
-    <section id="rsv-done" hidden>
-      <h2>예약 신청이 접수되었습니다</h2>
-      <div id="rsv-done-body"></div>
-    </section>
+      <!-- 예약 완료 -->
+      <section id="rsv-done" class="card done-panel" hidden aria-live="polite">
+        <h3>예약 신청이 접수되었습니다</h3>
+        <div id="rsv-done-body"></div>
+      </section>
 
-    <!-- 예약 확인 · 취소 -->
-    <section id="rsv-find">
-      <h2>예약 확인 · 취소</h2>
-      <p>예약할 때 받은 예약 번호와 확인 코드를 입력하세요.</p>
-      <form id="find-form">
-        <p>
-          <label>예약 번호<br>
-            <input type="text" name="id" inputmode="numeric" maxlength="10" required>
-          </label>
-        </p>
-        <p>
-          <label>확인 코드<br>
-            <input type="text" name="access_code" maxlength="20" autocomplete="off" required>
-          </label>
-        </p>
-        <p><button type="submit" id="find-submit">조회</button></p>
-        <p id="find-message" role="status"></p>
-      </form>
-      <div id="find-result"></div>
-    </section>
+      <!-- 예약 확인 · 취소 -->
+      <section id="rsv-find">
+        <h2 class="section-title">예약 확인 · 취소</h2>
+        <p>예약할 때 받은 예약 번호와 확인 코드를 입력하세요.</p>
+        <form id="find-form" class="card">
+          <div class="grid-2">
+            <label class="field"><span>예약 번호</span>
+              <input type="text" name="id" inputmode="numeric" maxlength="10" required>
+            </label>
+            <label class="field"><span>확인 코드</span>
+              <input type="text" name="access_code" maxlength="20" autocomplete="off" autocapitalize="characters" required>
+            </label>
+          </div>
+          <button type="submit" id="find-submit">조회</button>
+          <p id="find-message" role="status"></p>
+        </form>
+        <div id="find-result"></div>
+      </section>
+    </div>
   </main>
 
-  <footer>
-    <p>뉴질랜드 퀸스타운 한인 게스트하우스</p>
+  <footer class="site-footer">
+    <p>설산뷰 게스트하우스 · 뉴질랜드 퀸스타운 한인 게스트하우스</p>
+    <p><a href="admin.html">관리자</a></p>
   </footer>
 
   <script src="js/api.js"></script>

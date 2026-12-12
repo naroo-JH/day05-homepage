@@ -73,16 +73,22 @@
     return h('li', {}, h('strong', { text: label + ': ' }), value);
   }
 
+
+  /** 예약 상태를 색깔 있는 작은 표시로 만든다. */
+  function statusChip(status) {
+    const cls = status === '확정' ? 'status-chip confirmed' : status === '취소' ? 'status-chip cancelled' : 'status-chip';
+    return h('span', { class: cls, text: status });
+  }
   function showDone(r) {
     clear(doneBody);
     doneBody.appendChild(h('p', { text: '아래 예약 번호와 확인 코드는 예약 확인·취소에 필요합니다. 확인 코드는 이 화면에서만 보여 드리니 꼭 메모하거나 화면을 저장해 두세요.' }));
-    doneBody.appendChild(h('ul', {},
+    doneBody.appendChild(h('ul', { class: 'facts' },
       row('예약 번호', String(r.id)),
-      h('li', {}, h('strong', { text: '확인 코드: ' }), h('code', { text: r.access_code })),
+      h('li', {}, h('strong', { text: '확인 코드: ' }), h('code', { class: 'access-code', text: r.access_code })),
       row('기간', r.check_in + ' ~ ' + r.check_out + ' (' + r.nights + '박)'),
       row('인원', r.guests + '명'),
       row('총액', formatMoney(r.total_price, r.currency) + ' (1박 ' + formatMoney(r.price_per_night, r.currency) + ')'),
-      row('상태', r.status)));
+      row('상태', statusChip(r.status))));
     doneSection.hidden = false;
     doneSection.scrollIntoView({ behavior: 'smooth' });
     findForm.elements.id.value = r.id;
@@ -128,17 +134,17 @@
 
   function showReservation(r) {
     clear(findResult);
-    const box = h('div', {},
+    const box = h('div', { class: 'card' },
       h('h3', { text: '예약 번호 ' + r.id }),
-      h('ul', {},
-        row('상태', r.status),
+      h('ul', { class: 'facts' },
+        row('상태', statusChip(r.status)),
         row('예약자', r.guest_name),
         row('기간', r.check_in + ' ~ ' + r.check_out + ' (' + r.nights + '박)'),
         row('인원', r.guests + '명'),
         row('총액', formatMoney(r.total_price, r.currency) + ' (1박 ' + formatMoney(r.price_per_night, r.currency) + ')'),
         r.request ? row('요청사항', r.request) : null));
     if (r.can_cancel) {
-      box.appendChild(h('button', { type: 'button', text: '예약 취소', onclick: function () { cancelReservation(r.id); } }));
+      box.appendChild(h('button', { type: 'button', class: 'danger', text: '예약 취소', onclick: function () { cancelReservation(r.id); } }));
     } else if (r.status !== '취소') {
       box.appendChild(h('p', { text: '체크인 당일과 이후에는 직접 취소할 수 없습니다. 주인에게 문의해 주세요.' }));
     }

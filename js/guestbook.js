@@ -13,31 +13,34 @@
 
   function replyBox(item) {
     if (item.reply_status === 'done' && item.reply) {
-      return h('div', {},
-        h('strong', { text: 'queen' }),
-        h('p', { text: item.reply, style: 'white-space:pre-wrap' }),
+      return h('div', { class: 'reply' },
+        h('span', { class: 'reply-badge', text: 'queen' }),
+        h('p', { class: 'pre', text: item.reply }),
         h('small', { text: formatDateTime(item.replied_at) }));
     }
     if (generating.has(item.id)) {
-      return h('div', {}, h('em', { text: 'queen이 답글을 쓰는 중입니다...' }));
+      return h('div', { class: 'reply waiting' },
+        h('span', { class: 'reply-badge', text: 'queen' }),
+        h('p', { class: 'waiting-text', text: '답글을 쓰는 중입니다' }));
     }
-    return h('div', {},
-      h('em', { text: '답변 준비 중입니다. ' }),
-      h('button', { type: 'button', text: '답글 다시 요청', onclick: function () { requestReply(item.id); } }));
+    return h('div', { class: 'reply waiting' },
+      h('span', { class: 'reply-badge', text: 'queen' }),
+      h('p', { text: '답변 준비 중입니다.' }),
+      h('button', { type: 'button', class: 'small-btn', text: '답글 다시 요청', onclick: function () { requestReply(item.id); } }));
   }
 
   function render() {
     clear(list);
     if (items.length === 0) {
-      list.appendChild(h('p', { text: '아직 남겨진 글이 없습니다. 첫 글을 남겨 보세요.' }));
+      list.appendChild(h('p', { class: 'state', text: '아직 남겨진 글이 없습니다. 첫 글을 남겨 보세요.' }));
     }
     items.forEach(function (item) {
-      list.appendChild(h('article', {},
-        h('h3', { text: item.name }),
-        h('small', { text: formatDateTime(item.created_at) }),
-        h('p', { text: item.content, style: 'white-space:pre-wrap' }),
-        replyBox(item),
-        h('hr')));
+      list.appendChild(h('article', { class: 'entry' },
+        h('div', { class: 'entry-head' },
+          h('h3', { text: item.name }),
+          h('small', { text: formatDateTime(item.created_at) })),
+        h('p', { class: 'pre', text: item.content }),
+        replyBox(item)));
     });
     moreBtn.hidden = !hasMore;
   }
@@ -51,7 +54,7 @@
       render();
     } catch (e) {
       clear(list);
-      list.appendChild(h('p', { text: e.message, 'data-error': 'true' }));
+      list.appendChild(h('p', { class: 'state error', text: e.message }));
     }
   }
 
